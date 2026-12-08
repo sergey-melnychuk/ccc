@@ -17,7 +17,7 @@ jobs:
         os: [ubuntu-24.04, macos-latest]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           submodules: recursive
 
@@ -37,6 +37,10 @@ jobs:
       - name: Build
         run: cmake --build build --parallel 4
 
-      # catch_min fails by design: chapter_10/catch/minimal.cpp reads an uninitialized member.
+      # Two tests assert on uninitialized memory, so their outcome depends on the compiler:
+      # catch_min (chapter 10) fails by design; in sequential_containers (chapter 13) only
+      # the "std::array" test case does, so the rest of that file still runs below.
       - name: Test
-        run: ctest --test-dir build --output-on-failure --parallel 4 -E '^catch_min$'
+        run: |
+          ctest --test-dir build --output-on-failure --parallel 4 -E '^(catch_min|sequential_containers)$'
+          build/chapter_13/sequential_containers '~std::array'

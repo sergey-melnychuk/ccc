@@ -34,7 +34,9 @@ ctest --test-dir build
 
 On Windows this generates a Visual Studio solution; on macOS/Linux, Makefiles.
 
-One test, `catch_min` (`chapter_10/catch/minimal.cpp`), is expected to fail: the book uses it to show a failing test caused by an uninitialized member.
+One test, `catch_min` (`chapter_10/catch/minimal.cpp`), is expected to fail: the book uses it to show a failing test caused by an uninitialized member. Similarly, the `std::array` case in `sequential_containers` (`chapter_13`) checks that an uninitialized array holds garbage, so it may pass or fail depending on the compiler.
+
+Listings 6-21 and 6-22 use the pre-C++20 Concepts TS syntax and are only built with GCC 14 or older.
 
 Alternatively, build and test in Docker:
 
