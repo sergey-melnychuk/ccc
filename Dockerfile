@@ -1,8 +1,11 @@
-FROM quay.io/jlospinoso/cppbuild:v1.8.0
+FROM ubuntu:24.04
 
-RUN mkdir /ccc
-COPY / /ccc/
-RUN mkdir /ccc/build
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      cmake g++ make libboost-all-dev \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY . /ccc
 WORKDIR /ccc/build
-RUN CXX=g++-8 CC=gcc-8 cmake ..
-RUN make -j4
+RUN cmake .. && cmake --build . -j"$(nproc)"
+CMD ["ctest", "--output-on-failure"]

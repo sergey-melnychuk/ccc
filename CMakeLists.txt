@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.1...3.14)
+cmake_minimum_required(VERSION 3.16...3.31)
 
 project(ccc LANGUAGES CXX)
 
@@ -6,22 +6,6 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(Threads)
-
-if(MSVC)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /std:c++17")
-else()
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17")
-endif(MSVC)
-
-## ICU library path detection (for Boost.Locale/Boost.Regex)
-## Try to find icu4c via homebrew opt symlinks (version-independent)
-if(EXISTS "/opt/homebrew/opt/icu4c@78/lib")
-    SET(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -L/opt/homebrew/opt/icu4c@78/lib")
-elseif(EXISTS "/opt/homebrew/opt/icu4c/lib")
-    SET(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -L/opt/homebrew/opt/icu4c/lib")
-elseif(EXISTS "/usr/local/opt/icu4c/lib")
-    SET(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -L/usr/local/opt/icu4c/lib")
-endif()
 
 #################$
 # Origin Library #
@@ -34,13 +18,15 @@ include_directories("third_party/asutton/origin")
 #################
 set(Boost_USE_STATIC_LIBS ON)
 set(Boost_USE_MULTITHREADED ON)
-add_definitions(-D_WIN32_WINNT=0x0501)
-# Use Boost's native CMake config instead of deprecated FindBoost module
-cmake_policy(SET CMP0167 NEW)
+if(WIN32)
+    add_definitions(-D_WIN32_WINNT=0x0A00) # Windows 10; Boost.Asio warns when unset
+endif()
+# Use BoostConfig.cmake; the FindBoost module is deprecated as of CMake 3.30
+if(POLICY CMP0167)
+    cmake_policy(SET CMP0167 NEW)
+endif()
 # Note: 'system' component is header-only since Boost 1.69 and removed in recent versions
 find_package(Boost COMPONENTS regex date_time filesystem unit_test_framework program_options REQUIRED)
-# Use Boost::headers target to get include directories (modern CMake approach)
-# For global include access, we link Boost::headers to all targets via include_directories
 get_target_property(BOOST_INCLUDE_DIRS Boost::headers INTERFACE_INCLUDE_DIRECTORIES)
 include_directories(${BOOST_INCLUDE_DIRS})
 

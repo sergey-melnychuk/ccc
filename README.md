@@ -4,33 +4,41 @@
 
 [C++ Crash Course is currently available at No Starch Press.](https://nostarch.com/cppcrashcourse)
 
+This is a fork of [JLospinoso/ccc](https://github.com/JLospinoso/ccc), updated to build with current toolchains (CMake 3.16–4.x, Boost 1.69+, recent Clang/GCC/MSVC).
+
 # Install Software
 
 1. Follow the instructions in Chapter 1 for setting up a development environment.
-2. [Download and install CMake](https://cmake.org/download/)
-3. [Download and install Boost](https://www.boost.org/doc/libs/1_68_0/more/getting_started/index.html)
+2. [Download and install CMake](https://cmake.org/download/) 3.16 or newer.
+3. [Download and install Boost](https://www.boost.org/doc/user-guide/getting-started.html) 1.69 or newer:
+   - macOS: `brew install boost`
+   - Debian/Ubuntu: `sudo apt install libboost-all-dev`
 4. [Download and install Git](https://git-scm.com/downloads)
 
 # Build the Examples
 
-[![Docker Repository on Quay](https://quay.io/repository/jlospinoso/ccc/status "Docker Repository on Quay")](https://quay.io/repository/jlospinoso/ccc)
-
-First, clone this repository:
+Clone this repository with its submodules (Catch2, GoogleTest and Origin):
 
 ```
-git clone git@github.com:JLospinoso/ccc
+git clone --recurse-submodules git@github.com:sergey-melnychuk/ccc
 ```
 
-Next, perform an [out-of-source CMake build](https://gitlab.kitware.com/cmake/community/wikis/home). For example:
+Next, perform an [out-of-source CMake build](https://cmake.org/cmake/help/latest/manual/cmake.1.html) and run the tests:
 
 ```
 cd ccc
-git submodule init
-git submodule update
-mkdir build
-cd build
-cmake ..
-cmake --build .
+cmake -S . -B build
+cmake --build build -j
+ctest --test-dir build
 ```
 
-Your build directory should now contain requisite files for building on your current platform. On Windows, for example, you should find a `.sln` Visual Studio Solution file. On macOS/Linux, you should find a `make` file.
+On Windows this generates a Visual Studio solution; on macOS/Linux, Makefiles.
+
+One test, `catch_min` (`chapter_10/catch/minimal.cpp`), is expected to fail: the book uses it to show a failing test caused by an uninitialized member.
+
+Alternatively, build and test in Docker:
+
+```
+docker build -t ccc .
+docker run --rm ccc
+```
